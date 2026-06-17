@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}个性化推荐 - BookDNA{% endblock %}
+{% block content %}
+<section class="page-title split-title">
+  <div>
+    <span class="eyebrow">BookDNA Recommend</span>
+    <h1>你的个性化推荐列表</h1>
+    <p>系统综合内容相似度、协同过滤、预测评分和热门趋势生成推荐，并展示推荐理由。</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('profile') }}">查看我的阅读画像</a>
+</section>
+
+{% if recommendations %}
+<div class="recommend-grid">
+  {% for item in recommendations %}
+  <article class="recommend-card">
+    <div class="recommend-rank">{{ loop.index }}</div>
+    <img src="{{ book_cover(item.book) }}" alt="{{ item.book.title }}">
+    <div class="recommend-body">
+      <div class="score-circle"><span>{{ item.score }}</span><small>推荐分</small></div>
+      <a class="book-title" href="{{ url_for('book_detail', book_id=item.book.id) }}">{{ item.book.title }}</a>
+      <p class="book-meta">{{ item.book.author }} · {{ item.book.category.name if item.book.category else '未分类' }}</p>
+      <p class="recommend-reason">{{ item.reason }}</p>
+      <div class="score-bars">
+        <div><span>内容匹配</span><b style="width:{{ item.content_score }}%"></b><em>{{ item.content_score }}</em></div>
+        <div><span>相似用户</span><b style="width:{{ item.cf_score }}%"></b><em>{{ item.cf_score }}</em></div>
+        <div><span>热门趋势</span><b style="width:{{ item.trend_score }}%"></b><em>{{ item.trend_score }}</em></div>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('book_detail', book_id=item.book.id) }}">查看详情</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">暂无推荐结果，请先评分或收藏几本图书。</div>
+{% endif %}
+{% endblock %}

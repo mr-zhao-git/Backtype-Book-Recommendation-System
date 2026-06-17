@@ -1,0 +1,37 @@
+{% extends 'admin/layout.html' %}
+{% block title %}{{ '编辑图书' if book else '新增图书' }} - BookDNA{% endblock %}
+{% block admin_content %}
+<section class="page-title admin-title">
+  <span class="eyebrow">Book Form</span>
+  <h1>{{ '编辑图书' if book else '新增图书' }}</h1>
+  <p>维护图书基础信息、标签、封面和上下架状态。</p>
+</section>
+<form class="panel-card admin-form book-editor" method="post">
+  <div class="form-grid">
+    <label>图书名称<input name="title" required value="{{ book.title if book else '' }}"></label>
+    <label>作者<input name="author" required value="{{ book.author if book else '' }}"></label>
+    <label>出版社<input name="publisher" value="{{ book.publisher if book else '' }}"></label>
+    <label>出版年份<input name="publish_year" type="number" value="{{ book.publish_year if book else 2024 }}"></label>
+    <label>ISBN<input name="isbn" value="{{ book.isbn if book else '' }}"></label>
+    <label>分类
+      <select name="category_id" required>
+        {% for c in all_categories %}<option value="{{ c.id }}" {% if book and book.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>封面地址<input name="cover_url" value="{{ book.cover_url if book else '' }}" placeholder="留空后系统会根据书名、分类、标签自动生成 SVG 封面"><small>可以填写网络图片地址，也可以留空使用 BookDNA 自动生成封面。</small></label>
+    <label>状态
+      <select name="status">
+        <option value="1" {% if not book or book.status == 1 %}selected{% endif %}>上架</option>
+        <option value="0" {% if book and book.status == 0 %}selected{% endif %}>下架</option>
+      </select>
+    </label>
+  </div>
+  <label>标签，多个标签使用逗号分隔<input name="tags" value="{{ book.tag_names()|join(',') if book else '' }}" placeholder="例如：科幻,经典,成长"></label>
+  <label>图书简介<textarea name="description" rows="7" required>{{ book.description if book else '' }}</textarea></label>
+  <div class="action-row">
+    <button class="btn btn-primary" type="submit">保存图书</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_books') }}">返回</a>
+  </div>
+<div class="auto-cover-tip"><b>封面生成功能说明：</b>系统会根据图书名称、分类和标签自动生成不同配色的 SVG 图书封面，用户端图书卡片和详情页会自动显示。</div>
+</form>
+{% endblock %}

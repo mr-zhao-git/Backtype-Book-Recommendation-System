@@ -1,0 +1,72 @@
+{% extends 'admin/layout.html' %}
+{% block title %}管理端实时数据看板 - BookDNA{% endblock %}
+{% block admin_content %}
+<section class="page-title admin-title split-title">
+  <div>
+    <span class="eyebrow">Admin Realtime Dashboard</span>
+    <h1>管理端实时数据看板</h1>
+    <p>实时反馈用户评分、收藏、阅读计划、浏览量与热门作品变化，便于管理员观察平台运行状态。</p>
+  </div>
+  <form method="post" action="{{ url_for('admin_export_charts') }}"><button class="btn btn-primary" type="submit">导出 Matplotlib/Seaborn 图表</button></form>
+</section>
+
+<div class="stats-grid admin-stats realtime-stats">
+  <div class="stat-card"><span data-live="users">{{ stats.users }}</span><b>用户总数</b></div>
+  <div class="stat-card"><span data-live="books">{{ stats.books }}</span><b>图书总数</b></div>
+  <div class="stat-card"><span data-live="ratings">{{ stats.ratings }}</span><b>评分数据</b></div>
+  <div class="stat-card"><span data-live="favorites">{{ stats.favorites }}</span><b>收藏记录</b></div>
+  <div class="stat-card"><span data-live="plans">{{ stats.plans }}</span><b>阅读计划</b></div>
+</div>
+
+<section class="section-block live-board">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Live Monitor</span>
+      <h2>用户实时行为反馈</h2>
+      <p>图表会自动请求后台接口更新，展示最近 7 天评分、收藏、阅读计划变化。</p>
+    </div>
+    <span class="live-time">最后更新：<b id="liveUpdatedAt">-</b></span>
+  </div>
+  <div class="live-chart-grid">
+    <div class="live-chart-card">
+      <h3>最近 7 天用户行为趋势</h3>
+      <canvas id="trendChart" height="240"></canvas>
+    </div>
+    <div class="live-chart-card">
+      <h3>热门图书热度 Top8</h3>
+      <canvas id="hotBookChart" height="240"></canvas>
+    </div>
+    <div class="live-chart-card">
+      <h3>活跃用户排行</h3>
+      <canvas id="activeUserChart" height="240"></canvas>
+    </div>
+    <div class="live-chart-card">
+      <h3>图书分类占比</h3>
+      <canvas id="categoryChart" height="240"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="two-column charts-layout">
+  <div class="panel-card no-margin">{{ charts.category|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.hot|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.score|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.tag|safe }}</div>
+</section>
+
+<section class="two-column">
+  <div class="panel-card no-margin">
+    <h2>最近评分</h2>
+    <div class="simple-list">
+      {% for r in recent_ratings %}<a href="{{ url_for('book_detail', book_id=r.book.id) }}"><span>{{ r.user.username }} 评价《{{ r.book.title }}》</span><b>⭐ {{ r.score }}</b></a>{% endfor %}
+    </div>
+  </div>
+  <div class="panel-card no-margin">
+    <h2>推荐日志</h2>
+    <div class="simple-list">
+      {% for log in recent_logs %}<a href="{{ url_for('admin_dashboard') }}"><span>用户 {{ log.user_id }} 推荐图书 {{ log.book_id }}</span><b>{{ log.recommend_score }}</b></a>{% else %}<div class="empty-state small">暂无推荐日志。</div>{% endfor %}
+    </div>
+  </div>
+</section>
+<script defer src="{{ url_for('static', filename='js/admin_live.js') }}"></script>
+{% endblock %}

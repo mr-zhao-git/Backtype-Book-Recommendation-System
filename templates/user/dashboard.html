@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}用户端 - BookDNA{% endblock %}
+{% block content %}
+<section class="user-hero-panel">
+  <div>
+    <span class="eyebrow">User Center</span>
+    <h1>{{ current_user.username }} 的图书推荐空间</h1>
+    <p>这里集中展示你的阅读画像、推荐列表、收藏、评分和阅读计划。用户端采用卡片化布局，让图书封面、标签和推荐理由更清晰。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('recommendations') }}">刷新个性化推荐</a>
+      <a class="btn btn-light" href="{{ url_for('books') }}">继续发现图书</a>
+    </div>
+  </div>
+  <div class="user-dna-box">
+    <b>BookDNA</b>
+    <span>平均评分 {{ profile_summary.avg_score }} · 已评分 {{ profile_summary.rating_count }} 本 · 收藏 {{ profile_summary.favorite_count }} 本</span>
+    <div class="tag-row">
+      {% for tag, value in profile_summary.top_tags[:5] %}<span>#{{ tag }}</span>{% else %}<span>#等待你的第一次评分</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="stats-grid user-stats">
+  <div class="stat-card"><span>{{ current_user.ratings|length }}</span><b>我的评分</b></div>
+  <div class="stat-card"><span>{{ current_user.favorites|length }}</span><b>我的收藏</b></div>
+  <div class="stat-card"><span>{{ current_user.plans|length }}</span><b>阅读计划</b></div>
+  <div class="stat-card"><span>{{ recommendations|length }}</span><b>推荐预览</b></div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div><span class="eyebrow">Recommend</span><h2>为你精选</h2></div>
+    <a href="{{ url_for('recommendations') }}">查看完整推荐 →</a>
+  </div>
+  <div class="book-grid">
+    {% for item in recommendations %}
+      {% set book = item.book %}
+      {% include 'partials_book_card.html' %}
+    {% else %}
+      <div class="empty-state">暂无推荐，请先评分或收藏几本图书。</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="two-column charts-layout">
+  <div class="panel-card no-margin">{{ charts.category|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.tag|safe }}</div>
+</section>
+
+<section class="three-column user-lists">
+  <div class="panel-card no-margin">
+    <h2>最近评分</h2>
+    <div class="simple-list">
+      {% for r in ratings %}<a href="{{ url_for('book_detail', book_id=r.book.id) }}"><span>《{{ r.book.title }}》</span><b>⭐ {{ r.score }}</b></a>{% else %}<div class="empty-state small">暂无评分。</div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel-card no-margin">
+    <h2>我的收藏</h2>
+    <div class="simple-list">
+      {% for f in favorites %}<a href="{{ url_for('book_detail', book_id=f.book.id) }}"><span>《{{ f.book.title }}》</span><b>♡</b></a>{% else %}<div class="empty-state small">暂无收藏。</div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel-card no-margin">
+    <h2>阅读计划</h2>
+    <div class="simple-list">
+      {% for p in plans %}<a href="{{ url_for('book_detail', book_id=p.book.id) }}"><span>{{ p.status }} · 《{{ p.book.title }}》</span><b>{{ p.progress }}%</b></a>{% else %}<div class="empty-state small">暂无计划。</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

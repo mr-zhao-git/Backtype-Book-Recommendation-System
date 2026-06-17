@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}图书库 - BookDNA{% endblock %}
+{% block content %}
+<section class="page-title">
+  <span class="eyebrow">Book Library</span>
+  <h1>图书检索与智能筛选</h1>
+  <p>支持按书名、作者、分类、标签、评分和热度进行组合查询。</p>
+</section>
+
+<form class="filter-panel" method="get">
+  <div class="form-grid">
+    <label>关键词<input name="q" value="{{ keyword }}" placeholder="书名 / 作者 / 简介关键词"></label>
+    <label>分类
+      <select name="category">
+        <option value="">全部分类</option>
+        {% for c in all_categories %}<option value="{{ c.id }}" {% if category_id|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>最低评分
+      <select name="min_score">
+        <option value="">不限</option>
+        {% for s in [3,3.5,4,4.5] %}<option value="{{ s }}" {% if min_score|string == s|string %}selected{% endif %}>{{ s }} 分以上</option>{% endfor %}
+      </select>
+    </label>
+    <label>排序
+      <select name="order">
+        <option value="hot" {% if order == 'hot' %}selected{% endif %}>综合热度</option>
+        <option value="score" {% if order == 'score' %}selected{% endif %}>评分最高</option>
+        <option value="favorite" {% if order == 'favorite' %}selected{% endif %}>收藏最多</option>
+        <option value="view" {% if order == 'view' %}selected{% endif %}>浏览最多</option>
+        <option value="new" {% if order == 'new' %}selected{% endif %}>最新上架</option>
+      </select>
+    </label>
+  </div>
+  <div class="filter-footer">
+    <div class="tag-row">
+      {% for tag in all_tags[:14] %}
+      <a class="chip {% if tag_name == tag.name %}active{% endif %}" href="{{ url_for('books', tag=tag.name) }}">#{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+    <div class="filter-buttons">
+      <a class="btn btn-ghost" href="{{ url_for('books') }}">重置</a>
+      <button class="btn btn-primary" type="submit">开始筛选</button>
+    </div>
+  </div>
+</form>
+
+<div class="result-bar">
+  <b>共找到 {{ books|length }} 本图书</b>
+  {% if tag_name %}<span>当前标签：#{{ tag_name }}</span>{% endif %}
+</div>
+
+{% if books %}
+<div class="book-grid">
+  {% for book in books %}{% include 'partials_book_card.html' %}{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">没有找到符合条件的图书，可以尝试减少筛选条件。</div>
+{% endif %}
+{% endblock %}

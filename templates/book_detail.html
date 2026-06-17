@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} - BookDNA{% endblock %}
+{% block content %}
+<section class="detail-layout">
+  <aside class="detail-cover-card">
+    <img src="{{ book_cover(book) }}" alt="{{ book.title }}">
+    <form method="post" action="{{ url_for('toggle_favorite', book_id=book.id) }}">
+      <button class="btn {{ 'btn-danger' if is_favorite else 'btn-primary' }} w-full" type="submit">{{ '取消收藏' if is_favorite else '加入收藏' }}</button>
+    </form>
+    <div class="detail-stats">
+      <div><b>{{ '%.1f'|format(book.avg_score or 0) }}</b><span>平均评分</span></div>
+      <div><b>{{ book.favorite_count }}</b><span>收藏</span></div>
+      <div><b>{{ book.view_count }}</b><span>浏览</span></div>
+    </div>
+  </aside>
+
+  <div class="detail-main">
+    <div class="detail-header">
+      <span class="category-label">{{ book.category.icon if book.category else '📘' }} {{ book.category.name if book.category else '未分类' }}</span>
+      <h1>{{ book.title }}</h1>
+      <p>{{ book.author }} · {{ book.publisher }} · {{ book.publish_year }}</p>
+      <div class="tag-row">{% for tag in book.tags %}<a class="chip" href="{{ url_for('books', tag=tag.name) }}">#{{ tag.name }}</a>{% endfor %}</div>
+    </div>
+
+    <div class="panel-card">
+      <h2>作品简介</h2>
+      <p class="description-text">{{ book.description }}</p>
+      {% if book.isbn %}<p class="book-extra">ISBN：{{ book.isbn }}</p>{% endif %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <section class="two-column detail-actions">
+      <form class="panel-card no-margin" method="post" action="{{ url_for('rate_book', book_id=book.id) }}">
+        <h2>我的评分与书评</h2>
+        <div class="star-picker" data-current="{{ user_rating.score if user_rating else 5 }}">
+          {% for i in [1,2,3,4,5] %}<button type="button" data-score="{{ i }}">★</button>{% endfor %}
+        </div>
+        <input type="hidden" name="score" id="scoreInput" value="{{ user_rating.score if user_rating else 5 }}">
+        <textarea name="comment" rows="4" placeholder="写下你的阅读感受，系统会利用书评关键词优化推荐。">{{ user_rating.comment if user_rating else '' }}</textarea>
+        <div class="action-row">
+          <button class="btn btn-primary" type="submit">保存评分</button>
+          {% if user_rating %}
+          <button class="btn btn-ghost" form="deleteRatingForm" type="submit">删除评分</button>
+          {% endif %}
+        </div>
+      </form>
+      {% if user_rating %}<form id="deleteRatingForm" method="post" action="{{ url_for('delete_rating', book_id=book.id) }}"></form>{% endif %}
+
+      <form class="panel-card no-margin" method="post" action="{{ url_for('save_reading_plan', book_id=book.id) }}">
+        <h2>阅读计划</h2>
+        <div class="form-grid one">
+          <label>阅读状态
+            <select name="status">
+              {% for s in ['想读','在读','已读'] %}<option value="{{ s }}" {% if plan and plan.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>阅读进度 {{ plan.progress if plan else 0 }}%
+            <input type="range" name="progress" min="0" max="100" value="{{ plan.progress if plan else 0 }}" oninput="this.previousSibling.textContent='阅读进度 '+this.value+'%'">
+          </label>
+          <label>读书笔记<textarea name="note" rows="3" placeholder="记录阅读计划或笔记">{{ plan.note if plan else '' }}</textarea></label>
+        </div>
+        <button class="btn btn-primary" type="submit">保存计划</button>
+      </form>
+    </section>
+    {% else %}
+    <div class="panel-card login-tip">登录后可以评分、收藏、添加阅读计划，并获取个性化推荐。<a href="{{ url_for('login') }}">立即登录</a></div>
+    {% endif %}
+
+    <section class="panel-card">
+      <div class="section-head compact-head"><h2>读者书评</h2><a href="{{ url_for('reviews', q=book.title) }}">查看更多 →</a></div>
+      {% if comments %}
+      <div class="comment-list">
+        {% for r in comments %}
+        <div class="comment-item">
+          <div><b>{{ r.user.username }}</b><span>⭐ {{ r.score }} · {{ r.updated_at|datefmt }}</span></div>
+          <p>{{ r.comment }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty-state small">暂无书评，来写下第一条评价吧。</div>{% endif %}
+    </section>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head"><div><span class="eyebrow">Similar</span><h2>相似作品推荐</h2></div></div>
+  <div class="book-grid four">
+    {% for book in similar_books %}{% include 'partials_book_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

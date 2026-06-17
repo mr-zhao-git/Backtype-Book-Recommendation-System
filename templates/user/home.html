@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}用户首页 - BookDNA{% endblock %}
+{% block content %}
+{#<section class="user-top-nav">#}
+{#  <a class="active" href="{{ url_for('user_dashboard') }}">首页</a>#}
+{#  <a href="{{ url_for('user_categories') }}">书籍分类</a>#}
+{#  <a href="{{ url_for('recommendations') }}">个性推荐</a>#}
+{#  <a href="{{ url_for('user_profile') }}">个人用户</a>#}
+{#</section>#}
+
+<section class="user-home-hero">
+  <div class="user-home-copy">
+    <span class="eyebrow">User Home</span>
+    <h2>让每一本书，都能遇见真正适合它的读者</h2>
+    <p>首页聚焦精品书籍推荐，同时根据你的浏览、评分和收藏数据生成个性化推荐内容。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('user_categories') }}">浏览书籍分类</a>
+      <a class="btn btn-light" href="{{ url_for('user_profile') }}">查看个人用户</a>
+    </div>
+  </div>
+  {% if featured_book %}
+  <div class="featured-book-panel">
+    <div class="featured-cover-wrap">
+      <img src="{{ book_cover(featured_book) }}" alt="{{ featured_book.title }}">
+    </div>
+    <div class="featured-info">
+      <span class="featured-label">精品推荐</span>
+      <h2>《{{ featured_book.title }}》</h2>
+      <p>{{ featured_book.author }} · {{ featured_book.category.name if featured_book.category else '未分类' }} · ⭐ {{ featured_book.avg_score }}</p>
+      <div class="tag-row compact">
+        {% for tag in featured_book.tags[:4] %}<span>{{ tag.name }}</span>{% endfor %}
+      </div>
+      <p class="muted-text">{{ featured_book.description[:110] }}{% if featured_book.description|length > 110 %}...{% endif %}</p>
+      <a class="btn btn-primary" href="{{ url_for('book_detail', book_id=featured_book.id) }}">查看图书详情</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div><span class="eyebrow">Personalized</span><h2>个性化推荐列表</h2></div>
+    <a href="{{ url_for('recommendations') }}">查看完整推荐 →</a>
+  </div>
+  <div class="book-grid">
+    {% for item in recommendations %}
+      {% set book = item.book %}
+      {% include 'partials_book_card.html' %}
+    {% else %}
+      <div class="empty-state">暂无推荐，请先浏览、收藏或评分几本图书。</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <div><span class="eyebrow">Categories</span><h2>快速进入书籍分类</h2></div>
+    <a href="{{ url_for('user_categories') }}">全部分类 →</a>
+  </div>
+  <div class="category-grid">
+    {% for c in categories %}
+    <a class="category-card" href="{{ url_for('user_categories', category=c.id) }}">
+      <span>{{ c.icon }}</span>
+      <b>{{ c.name }}</b>
+      <small>{{ c.description }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="two-column">
+  <div class="section-block no-margin">
+    <div class="section-head"><div><span class="eyebrow">History</span><h2>最近浏览</h2></div></div>
+    <div class="simple-list">
+      {% for h in histories %}
+      <a href="{{ url_for('book_detail', book_id=h.book.id) }}"><span>《{{ h.book.title }}》</span><b>{{ h.last_viewed_at|datefmt }}</b></a>
+      {% else %}
+      <div class="empty-state small">暂无浏览历史。</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="section-block no-margin">
+    <div class="section-head"><div><span class="eyebrow">Favorite</span><h2>我的收藏</h2></div></div>
+    <div class="simple-list">
+      {% for f in favorites %}
+      <a href="{{ url_for('book_detail', book_id=f.book.id) }}"><span>《{{ f.book.title }}》</span><b>已收藏</b></a>
+      {% else %}
+      <div class="empty-state small">暂无收藏图书。</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

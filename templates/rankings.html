@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}热门榜单 - BookDNA{% endblock %}
+{% block content %}
+<section class="page-title">
+  <span class="eyebrow">Rankings</span>
+  <h1>热门作品榜单</h1>
+  <p>从高分、收藏、浏览、综合热度四个角度发现优质图书。</p>
+</section>
+
+<div class="ranking-board">
+  {% set boards = [('综合热门榜', hot_rank, 'hot_score'), ('高分图书榜', high_score, 'avg_score'), ('收藏热门榜', favorite_rank, 'favorite_count'), ('浏览热度榜', view_rank, 'view_count')] %}
+  {% for title, items, field in boards %}
+  <section class="rank-panel">
+    <h2>{{ title }}</h2>
+    {% for book in items %}
+    <a class="rank-row" href="{{ url_for('book_detail', book_id=book.id) }}">
+      <span class="rank-index {{ 'top' if loop.index <= 3 else '' }}">{{ loop.index }}</span>
+      <img src="{{ book_cover(book) }}" alt="{{ book.title }}">
+      <div><b>{{ book.title }}</b><small>{{ book.author }} · {{ book.category.name if book.category else '未分类' }}</small></div>
+      <em>{% if field == 'hot_score' %}{{ book.hot_score }}{% elif field == 'avg_score' %}{{ book.avg_score }}{% elif field == 'favorite_count' %}{{ book.favorite_count }}{% else %}{{ book.view_count }}{% endif %}</em>
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

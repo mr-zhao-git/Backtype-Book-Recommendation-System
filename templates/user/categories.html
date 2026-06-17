@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}书籍分类 - BookDNA{% endblock %}
+{% block content %}
+{#<section class="user-top-nav">#}
+{#  <a href="{{ url_for('user_dashboard') }}">首页</a>#}
+{#  <a class="active" href="{{ url_for('user_categories') }}">书籍分类</a>#}
+{#  <a href="{{ url_for('user_profile') }}">个人用户</a>#}
+{#</section>#}
+
+<section class="page-title category-hero">
+  <span class="eyebrow">Book Category</span>
+  <h1>书籍分类浏览</h1>
+  <p>用户可以按照文学、科幻、历史、计算机、心理学、管理、艺术等类别筛选图书，也可以结合搜索和排序快速找到目标作品。</p>
+</section>
+
+<section class="category-tabs">
+  <a class="{{ 'active' if not category_id else '' }}" href="{{ url_for('user_categories') }}">全部</a>
+  {% for c in categories %}
+  <a class="{{ 'active' if category_id and category_id|int == c.id else '' }}" href="{{ url_for('user_categories', category=c.id) }}">{{ c.icon }} {{ c.name }}</a>
+  {% endfor %}
+</section>
+
+<form class="filter-panel" action="{{ url_for('user_categories') }}">
+  {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+  <label>关键词搜索
+    <input name="q" value="{{ keyword }}" placeholder="搜索书名、作者或简介关键词">
+  </label>
+  <label>排序方式
+    <select name="order">
+      <option value="hot" {{ 'selected' if order == 'hot' else '' }}>综合热门</option>
+      <option value="score" {{ 'selected' if order == 'score' else '' }}>评分最高</option>
+      <option value="favorite" {{ 'selected' if order == 'favorite' else '' }}>收藏最多</option>
+      <option value="view" {{ 'selected' if order == 'view' else '' }}>浏览最多</option>
+      <option value="new" {{ 'selected' if order == 'new' else '' }}>最新上架</option>
+    </select>
+  </label>
+  <div class="filter-footer"><button class="btn btn-primary" type="submit">筛选图书</button><a class="btn btn-ghost" href="{{ url_for('user_categories') }}">重置</a></div>
+</form>
+
+<section class="section-block">
+  <div class="section-head">
+    <div><span class="eyebrow">Books</span><h2>{{ active_category.name if active_category else '全部图书' }}</h2></div>
+    <small>共 {{ books|length }} 本</small>
+  </div>
+  <div class="book-grid">
+    {% for book in books %}
+      {% include 'partials_book_card.html' %}
+    {% else %}
+      <div class="empty-state">当前条件下暂无图书。</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

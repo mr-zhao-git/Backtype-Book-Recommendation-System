@@ -1,0 +1,18 @@
+<article class="book-card">
+  <a class="cover-box" href="{{ url_for('book_detail', book_id=book.id) }}">
+    <img src="{{ book_cover(book) }}" alt="{{ book.title }}">
+    <span class="score-badge">{{ '%.1f'|format(book.avg_score or 0) }}</span>
+  </a>
+  <div class="book-info">
+    <a class="book-title" href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a>
+    <p class="book-meta">{{ book.author }} · {{ book.publish_year }}</p>
+    <div class="tag-row compact">
+      {% for tag in book.tags[:3] %}<span>{{ tag.name }}</span>{% endfor %}
+    </div>
+    <div class="metric-row">
+      <span>⭐ {{ book.rating_count }}</span>
+      <span>♡ {{ book.favorite_count }}</span>
+      <span>👁 {{ book.view_count }}</span>
+    </div>
+  </div>
+</article>

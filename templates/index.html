@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}BookDNA 系统入口{% endblock %}
+{% block content %}
+<section class="auth-layout clean-entry">
+  <div class="auth-hero">
+    <span class="eyebrow">BookDNA</span>
+    <h1>图书个性化推荐系统</h1>
+    <p>系统入口已根据账号角色自动分流：普通用户进入用户系统，管理员进入实时数据看板。</p>
+  </div>
+  <div class="auth-card">
+    <h2>请选择操作</h2>
+    <a class="btn btn-primary w-full" href="{{ url_for('login') }}">立即登录</a>
+    <a class="btn btn-light w-full" href="{{ url_for('register') }}">注册用户账号</a>
+  </div>
+</section>
+{% endblock %}

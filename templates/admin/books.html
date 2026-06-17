@@ -1,0 +1,35 @@
+{% extends 'admin/layout.html' %}
+{% block title %}图书管理 - BookDNA{% endblock %}
+{% block admin_content %}
+<section class="page-title split-title admin-title">
+  <div><span class="eyebrow">Books</span><h1>图书信息管理</h1><p>新增、修改、删除、查询、上下架图书。</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin_book_new') }}">新增图书</a>
+</section>
+<form class="mini-search table-search" method="get">
+  <input name="q" value="{{ keyword }}" placeholder="搜索书名、作者、出版社">
+  <button class="btn btn-primary" type="submit">查询</button>
+</form>
+<div class="table-card">
+  <table>
+    <thead><tr><th>图书</th><th>分类</th><th>评分</th><th>收藏</th><th>浏览</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td><div class="table-book"><img src="{{ book_cover(book) }}"><div><b>{{ book.title }}</b><small>{{ book.author }} · {{ book.publisher }}</small><em class="cover-note">{{ '自动生成封面' if '/covers/book/' in book_cover(book) else '自定义封面' }}</em></div></div></td>
+        <td>{{ book.category.name if book.category else '-' }}</td>
+        <td>{{ book.avg_score }}</td>
+        <td>{{ book.favorite_count }}</td>
+        <td>{{ book.view_count }}</td>
+        <td><span class="status {{ 'on' if book.status else 'off' }}">{{ '上架' if book.status else '下架' }}</span></td>
+        <td class="table-actions">
+          <a class="btn btn-mini" href="{{ url_for('admin_book_edit', book_id=book.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin_book_toggle', book_id=book.id) }}"><button class="btn btn-mini" type="submit">{{ '下架' if book.status else '上架' }}</button></form>
+          <form method="post" action="{{ url_for('admin_book_generate_cover', book_id=book.id) }}"><button class="btn btn-mini" type="submit">生成封面</button></form>
+          <form method="post" action="{{ url_for('admin_book_delete', book_id=book.id) }}" onsubmit="return confirm('确认删除该图书吗？')"><button class="btn btn-mini danger" type="submit">删除</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

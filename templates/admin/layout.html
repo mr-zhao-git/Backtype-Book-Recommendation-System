@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="admin-layout">
+  <aside class="admin-sidebar">
+    <h2>后台管理</h2>
+    <a href="{{ url_for('admin_dashboard') }}">数据总览</a>
+    <a href="{{ url_for('admin_books') }}">图书管理</a>
+    <a href="{{ url_for('admin_users') }}">用户管理</a>
+    <a href="{{ url_for('admin_ratings') }}">评分管理</a>
+    <a href="{{ url_for('admin_tags') }}">标签管理</a>
+    <a href="{{ url_for('logout') }}">退出登录</a>
+  </aside>
+  <div class="admin-main">{% block admin_content %}{% endblock %}</div>
+</section>
+{% endblock %}

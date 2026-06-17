@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}个人中心 - BookDNA{% endblock %}
+{% block content %}
+<section class="profile-hero">
+  <div>
+    <span class="eyebrow">My BookDNA</span>
+    <h1>{{ current_user.username }} 的阅读画像</h1>
+    <p>{{ current_user.bio }}</p>
+  </div>
+  <form method="post" class="bio-form">
+    <input name="bio" value="{{ current_user.bio }}" placeholder="填写你的阅读宣言">
+    <button class="btn btn-primary" type="submit">更新</button>
+  </form>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card"><span>{{ profile_summary.rating_count }}</span><b>评分数量</b></div>
+  <div class="stat-card"><span>{{ profile_summary.favorite_count }}</span><b>收藏数量</b></div>
+  <div class="stat-card"><span>{{ profile_summary.plan_count }}</span><b>阅读计划</b></div>
+  <div class="stat-card"><span>{{ profile_summary.avg_score }}</span><b>平均评分</b></div>
+</section>
+
+<section class="two-column charts-layout">
+  <div class="panel-card no-margin">{{ charts.category|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.tag|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.score|safe }}</div>
+  <div class="panel-card no-margin">{{ charts.plan|safe }}</div>
+</section>
+
+<section class="two-column">
+  <div class="panel-card no-margin">
+    <div class="section-head compact-head"><h2>我的阅读计划</h2></div>
+    <div class="plan-list">
+      {% for p in plans %}
+      <div class="plan-item">
+        <div>
+          <a href="{{ url_for('book_detail', book_id=p.book.id) }}"><b>{{ p.book.title }}</b></a>
+          <small>{{ p.status }} · {{ p.progress }}% · {{ p.updated_at|datefmt }}</small>
+          <div class="progress"><span style="width:{{ p.progress }}%"></span></div>
+          {% if p.note %}<p>{{ p.note }}</p>{% endif %}
+        </div>
+        <form method="post" action="{{ url_for('delete_plan', plan_id=p.id) }}"><button class="link-danger" type="submit">删除</button></form>
+      </div>
+      {% else %}<div class="empty-state small">暂无阅读计划。</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="panel-card no-margin">
+    <div class="section-head compact-head"><h2>偏好标签</h2></div>
+    <div class="tag-cloud big">
+      {% for name, count in profile_summary.top_tags %}<a href="{{ url_for('books', tag=name) }}">#{{ name }}<small>{{ count }}</small></a>{% endfor %}
+      {% if not profile_summary.top_tags %}<div class="empty-state small">暂无标签数据。</div>{% endif %}
+    </div>
+    <hr>
+    <div class="section-head compact-head"><h2>偏好分类</h2></div>
+    <div class="tag-cloud big soft">
+      {% for name, count in profile_summary.top_categories %}<a href="{{ url_for('books') }}">{{ name }}<small>{{ count|round(1) }}</small></a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="two-column">
+  <div class="panel-card no-margin">
+    <div class="section-head compact-head"><h2>我的评分</h2></div>
+    <div class="simple-list">
+      {% for r in ratings[:10] %}
+      <a href="{{ url_for('book_detail', book_id=r.book.id) }}"><span>{{ r.book.title }}</span><b>⭐ {{ r.score }}</b></a>
+      {% else %}<div class="empty-state small">还没有评分记录。</div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel-card no-margin">
+    <div class="section-head compact-head"><h2>我的收藏</h2></div>
+    <div class="simple-list">
+      {% for f in favorites[:10] %}
+      <a href="{{ url_for('book_detail', book_id=f.book.id) }}"><span>{{ f.book.title }}</span><b>{{ f.created_at|datefmt }}</b></a>
+      {% else %}<div class="empty-state small">还没有收藏记录。</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

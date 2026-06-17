@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}注册 - BookDNA{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-hero">
+    <span class="eyebrow">Join BookDNA</span>
+    <h1>创建账号，沉淀你的阅读偏好</h1>
+    <p>评分越多、收藏越明确，系统推荐结果越精准。</p>
+  </div>
+  <form class="auth-card" method="post">
+    <h2>用户注册</h2>
+    <label>用户名<input name="username" placeholder="例如：reader001" required></label>
+    <label>邮箱<input type="email" name="email" placeholder="可选"></label>
+    <label>密码<input type="password" name="password" placeholder="请输入密码" required></label>
+    <button class="btn btn-primary w-full" type="submit">创建账号</button>
+    <p class="center-text">已有账号？<a href="{{ url_for('login') }}">去登录</a></p>
+  </form>
+</section>
+{% endblock %}

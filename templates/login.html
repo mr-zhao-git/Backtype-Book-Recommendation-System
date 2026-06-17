@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}登录 - BookDNA{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-hero">
+    <span class="eyebrow">Welcome back</span>
+    <h1>登录后获取你的专属图书推荐</h1>
+    <p>系统会根据评分、收藏、搜索和阅读计划生成 BookDNA 阅读画像。</p>
+    <div class="demo-account">
+      <b>演示账号</b>
+      <span>管理员：admin / admin123</span>
+      <span>用户：reader / user123</span>
+    </div>
+  </div>
+  <form class="auth-card" method="post">
+    <h2>账号登录</h2>
+    <label>用户名<input name="username" placeholder="请输入用户名" required></label>
+    <label>密码<input type="password" name="password" placeholder="请输入密码" required></label>
+    <button class="btn btn-primary w-full" type="submit">立即登录</button>
+    <p class="center-text">还没有账号？<a href="{{ url_for('register') }}">去注册</a></p>
+  </form>
+</section>
+{% endblock %}

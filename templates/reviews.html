@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}书评广场 - BookDNA{% endblock %}
+{% block content %}
+<section class="page-title split-title">
+  <div>
+    <span class="eyebrow">Reviews</span>
+    <h1>书评广场</h1>
+    <p>展示用户评分与阅读评价，帮助其他用户判断作品质量。</p>
+  </div>
+  <form class="mini-search" method="get">
+    <input name="q" value="{{ q }}" placeholder="搜索图书或评论">
+    <button class="btn btn-primary" type="submit">搜索</button>
+  </form>
+</section>
+
+<div class="review-waterfall">
+  {% for r in reviews %}
+  <article class="review-card">
+    <div class="review-head">
+      <img src="{{ book_cover(r.book) }}" alt="{{ r.book.title }}">
+      <div>
+        <a href="{{ url_for('book_detail', book_id=r.book.id) }}"><b>{{ r.book.title }}</b></a>
+        <small>{{ r.user.username }} · ⭐ {{ r.score }} · {{ r.updated_at|datefmt }}</small>
+      </div>
+    </div>
+    <p>{{ r.comment }}</p>
+    <div class="tag-row compact">{% for tag in r.book.tags[:4] %}<span>#{{ tag.name }}</span>{% endfor %}</div>
+  </article>
+  {% else %}
+  <div class="empty-state">暂无书评内容。</div>
+  {% endfor %}
+</div>
+{% endblock %}

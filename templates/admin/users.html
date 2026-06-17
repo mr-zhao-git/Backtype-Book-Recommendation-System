@@ -1,0 +1,32 @@
+{% extends 'admin/layout.html' %}
+{% block title %}用户管理 - BookDNA{% endblock %}
+{% block admin_content %}
+<section class="page-title admin-title">
+  <span class="eyebrow">Users</span>
+  <h1>用户管理</h1>
+  <p>查看用户注册时间、评分数量、收藏数量、启用状态，并支持重置密码。</p>
+</section>
+<form class="mini-search table-search" method="get"><input name="q" value="{{ keyword }}" placeholder="搜索用户名"><button class="btn btn-primary" type="submit">查询</button></form>
+<div class="table-card">
+  <table>
+    <thead><tr><th>用户</th><th>角色</th><th>注册时间</th><th>评分</th><th>收藏</th><th>计划</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td><b>{{ user.username }}</b><small>{{ user.email }}</small></td>
+        <td>{{ user.role }}</td>
+        <td>{{ user.created_at|datefmt }}</td>
+        <td>{{ user.ratings|length }}</td>
+        <td>{{ user.favorites|length }}</td>
+        <td>{{ user.plans|length }}</td>
+        <td><span class="status {{ 'on' if user.status else 'off' }}">{{ '启用' if user.status else '禁用' }}</span></td>
+        <td class="table-actions">
+          <form method="post" action="{{ url_for('admin_user_toggle', user_id=user.id) }}"><button class="btn btn-mini" type="submit">{{ '禁用' if user.status else '启用' }}</button></form>
+          <form method="post" action="{{ url_for('admin_user_reset_password', user_id=user.id) }}" onsubmit="return confirm('确认将密码重置为 123456？')"><button class="btn btn-mini" type="submit">重置密码</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

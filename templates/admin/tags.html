@@ -1,0 +1,21 @@
+{% extends 'admin/layout.html' %}
+{% block title %}标签管理 - BookDNA{% endblock %}
+{% block admin_content %}
+<section class="page-title admin-title">
+  <span class="eyebrow">Tags</span>
+  <h1>标签管理</h1>
+  <p>标签用于图书内容匹配、用户画像构建和个性化推荐。</p>
+</section>
+<form class="panel-card inline-form" method="post">
+  <input name="name" placeholder="新增标签名称，例如：治愈、硬科幻、入门">
+  <button class="btn btn-primary" type="submit">新增标签</button>
+</form>
+<div class="tag-management">
+  {% for tag in tags %}
+  <form method="post" action="{{ url_for('admin_tag_delete', tag_id=tag.id) }}" onsubmit="return confirm('确认删除标签？')">
+    <span>#{{ tag.name }} <small>{{ tag.heat }}</small></span>
+    <button type="submit">×</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}
